@@ -1,3 +1,4 @@
+import asyncio
 import os
 import shutil
 from aiogram import Dispatcher
@@ -66,7 +67,7 @@ async def process_download_type(message: Message, state: FSMContext):
     url = data["url"]
     download_type = data["download_type"]
 
-    formats = fetch_formats(url, download_type)
+    formats = await asyncio.to_thread(fetch_formats, url, download_type)
     if formats.get("message"):
         await state.set_state(None)
         await message.answer(formats.get("message"), reply_markup=ReplyKeyboardRemove())
@@ -83,7 +84,7 @@ async def process_download_type(message: Message, state: FSMContext):
     )
 
     await message.reply(
-        f"Please select the desired format:", reply_markup=format_keyboard
+        "Please select the desired format:", reply_markup=format_keyboard
     )
 
 
@@ -143,16 +144,13 @@ async def process_convert_to(message: Message, state: FSMContext):
 
     file_id = cr.fetchone()
     if file_id:
-        await send_media(
-            file_id[0],
-            caption="Downloaded by @universal_bot",
-            reply_markup=ReplyKeyboardRemove(),
-        )
+        await send_media(file_id[0], reply_markup=ReplyKeyboardRemove())
         return
 
     msg = await message.answer("⏳", reply_markup=ReplyKeyboardRemove())
 
-    error = download_media(
+    error = await asyncio.to_thread(
+        download_media,
         url,
         download_type,
         desired_format,
@@ -170,9 +168,7 @@ async def process_convert_to(message: Message, state: FSMContext):
     file = os.listdir(output_path)[0]
     file_path = os.path.join(output_path, file)
 
-    result = await send_media(
-        FSInputFile(file_path), caption="Downloaded by @universal_bot"
-    )
+    result = await send_media(FSInputFile(file_path))
     file_id = (result.video or result.audio or result.document).file_id
 
     sql = "INSERT INTO downloads \
