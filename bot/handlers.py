@@ -14,6 +14,7 @@ from aiogram.fsm.context import FSMContext
 from bot.states import DownloadState
 from bot.utils import fetch_formats, download_media
 from bot.database import cr, db
+from bot.config import DOWNLOADS_DIR
 
 
 def register_handlers(dp: Dispatcher):
@@ -116,7 +117,7 @@ async def process_convert_to(message: Message, state: FSMContext):
     desired_format = data["desired_format"]
     available_formats = data["available_formats"]
     convert_to = data["convert_to"]
-    output_path = f"downloads/{message.from_user.id}"
+    output_path = str(DOWNLOADS_DIR / str(message.from_user.id))
     file_name = "%(title)s"
 
     shutil.rmtree(output_path, ignore_errors=True)

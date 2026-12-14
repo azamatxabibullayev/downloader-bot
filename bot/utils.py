@@ -1,14 +1,12 @@
 import shutil
 import os
 from yt_dlp import YoutubeDL
-
-
-COOKIES_PATH = "data/cookies.txt"
+from bot.config import COOKIES_PATH
 
 
 def cookie_opts():
-    if os.path.isfile(COOKIES_PATH):
-        return {"cookiefile": COOKIES_PATH}
+    if COOKIES_PATH.is_file():
+        return {"cookiefile": str(COOKIES_PATH)}
     return {}
 
 

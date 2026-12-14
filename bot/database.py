@@ -1,6 +1,9 @@
 import sqlite3
+from bot.config import DATA_DIR, DB_PATH
 
-db = sqlite3.connect("data/video-downloader.db")
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+db = sqlite3.connect(DB_PATH)
 cr = db.cursor()
 
 
