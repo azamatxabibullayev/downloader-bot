@@ -3,11 +3,20 @@ import os
 from yt_dlp import YoutubeDL
 
 
+COOKIES_PATH = "data/cookies.txt"
+
+
+def cookie_opts():
+    if os.path.isfile(COOKIES_PATH):
+        return {"cookiefile": COOKIES_PATH}
+    return {}
+
+
 def fetch_formats(url, download_type):
     formats = {"video": [], "audio": []}
 
     try:
-        with YoutubeDL({"cookiefile": "data/cookies.txt"}) as ydl:
+        with YoutubeDL(cookie_opts()) as ydl:
             info = ydl.extract_info(url, download=False)
             formats["media_id"] = info.get("id", None)
 
@@ -48,7 +57,7 @@ def download_media(
         "format": get_format(download_type, desired_format, available_formats),
         "outtmpl": os.path.join(output_path, f"{file_name}.%(ext)s"),
         "ffmpeg_location": ffmpeg_location,
-        "cookiefile": "data/cookies.txt",
+        **cookie_opts(),
     }
 
     if convert_to not in {"original", desired_format.split()[-1]}:
